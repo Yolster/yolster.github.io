@@ -1,0 +1,112 @@
+{
+  "profile": {
+    "name": "Arda",
+    "handle": "yolster",
+    "role": "Computer Engineering Student",
+    "location": "Turkiye",
+    "status": "Offline · OMU",
+    "bio": "Hello. I'm Arda — a passionate Computer Engineering student based in Turkiye, currently expanding my knowledge and exploring modern web technologies.",
+    "subBio": "Always eager to learn, build, and solve real-world problems through code.",
+    "avatar": "https://plus.unsplash.com/premium_vector-1730375340249-3c7607219d3e?fm=jpg&q=60&w=3000",
+    "banner": "https://images.unsplash.com/photo-1523134429497-f6a80bf01e9a?fm=jpg&q=60&w=3000&auto=format&fit=crop",
+    "githubUsername": "yolster"
+  },
+  "cv": {
+    "path": "resume.pdf",
+    "downloadName": "Arda_Aktan_CV.pdf"
+  },
+  "contact": {
+    "formAction": "https://formspree.io/f/xpqggqwz"
+  },
+  "links": [
+    { "id": "github", "label": "GitHub", "handle": "@yolster", "url": "https://github.com/yolster" },
+    { "id": "linkedin", "label": "LinkedIn", "handle": "arda-aktan", "url": "https://www.linkedin.com/in/arda-aktan-079930340/" },
+    { "id": "website", "label": "Website", "handle": "yolster.me", "url": "https://yolster.me" },
+    { "id": "repo", "label": "OS Source", "handle": "yolster.github.io", "url": "https://github.com/yolster/yolster.github.io" }
+  ],
+  "education": [
+    {
+      "degree": "B.S. Computer Engineering",
+      "school": "Ondokuz Mayıs University",
+      "period": "2025 - Present",
+      "description": "Actively learning core computer science concepts, algorithms, and software development."
+    }
+  ],
+  "projects": [
+    {
+      "id": "webterminal",
+      "name": "webterminal",
+      "url": "https://yolster.me/webterminal",
+      "image": "",
+      "description": "A web-based terminal interface clone.",
+      "tags": ["JavaScript", "HTML5", "CSS3", "CLI"]
+    },
+    {
+      "id": "sysinfo",
+      "name": "sysinfo",
+      "url": "https://github.com/yolster/sysinfo",
+      "image": "",
+      "description": "System information retrieval and monitoring tool.",
+      "tags": ["System", "CLI", "Monitoring"]
+    },
+    {
+      "id": "dailytodo",
+      "name": "dailytodo",
+      "url": "https://github.com/yolster/dailytodo",
+      "image": "",
+      "description": "A daily task management application to keep track of daily chores.",
+      "tags": ["Productivity", "Web App"]
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Vodafone Yaz Kampüsü",
+      "issuer": "Vodafone",
+      "date": "Haz 2026 tarihinde verildi",
+      "credentialId": "5cb7b589-0b2e-418f",
+      "url": "https://anbeankampus.co/sertifika/5cb7b589-0b2e-418f",
+      "skills": []
+    },
+    {
+      "title": "Full Speed Python",
+      "issuer": "Educative",
+      "date": "May 2026 tarihinde verildi",
+      "credentialId": "Q0AM3VG1I1",
+      "url": "https://www.educative.io/verify-certificate/Q0AM3VG1I1",
+      "skills": ["Python"]
+    },
+    {
+      "title": "Javascript",
+      "issuer": "HackerRank",
+      "date": "May 2026 tarihinde verildi · Oca 2036 tarihinde süresi bitiyor",
+      "credentialId": "c7a88304bec1",
+      "url": "https://www.hackerrank.com/certificates/c7a88304bec1",
+      "skills": ["JavaScript"]
+    },
+    {
+      "title": "SQL",
+      "issuer": "HackerRank",
+      "date": "May 2026 tarihinde verildi · Oca 2036 tarihinde süresi bitiyor",
+      "credentialId": "3ab02b72b406",
+      "url": "https://www.hackerrank.com/certificates/3ab02b72b406",
+      "skills": ["SQL"]
+    }
+  ],
+  "techStack": [
+    { "name": "JavaScript", "icon": "devicon-javascript-plain colored", "category": "Languages" },
+    { "name": "TypeScript", "icon": "devicon-typescript-plain colored", "category": "Languages" },
+    { "name": "Node.js", "icon": "devicon-nodejs-plain colored", "category": "Backend & Infra" },
+    { "name": "Python", "icon": "devicon-python-plain colored", "category": "Languages" },
+    { "name": "Ruby", "icon": "devicon-ruby-plain colored", "category": "Languages" },
+    { "name": "C", "icon": "devicon-c-plain colored", "category": "Languages" },
+    { "name": "Golang", "icon": "devicon-go-original-wordmark colored", "category": "Languages" },
+    { "name": "Docker", "icon": "devicon-docker-plain colored", "category": "Backend & Infra" },
+    { "name": "Tailwind", "icon": "devicon-tailwindcss-original colored", "category": "Frontend" },
+    { "name": "MySQL", "icon": "devicon-mysql-plain colored", "category": "Databases" },
+    { "name": "PostgreSQL", "icon": "devicon-postgresql-plain colored", "category": "Databases" },
+    { "name": "Git", "icon": "devicon-git-plain colored", "category": "Tools" },
+    { "name": "Bash", "icon": "devicon-bash-plain", "category": "Tools" },
+    { "name": "HTML5", "icon": "devicon-html5-plain colored", "category": "Frontend" },
+    { "name": "CSS3", "icon": "devicon-css3-plain colored", "category": "Frontend" }
+  ]
+}

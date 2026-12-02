@@ -1,349 +1,214 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="noir">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Arda - Portfolio">
-    <title>Arda - Portfolio</title>
-    
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Arda — YOLSTER.OS Interactive Web Desktop Portfolio" />
+    <title>Arda — YOLSTER.OS Portfolio</title>
+
     <script>
-        // Check local storage or system preference to set initial theme before body loads
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
+        (function () {
+            try {
+                const raw = localStorage.getItem('yolster_theme');
+                const alias = { obsidian: 'noir', blueprint: 'atelier', phosphor: 'sage' };
+                const mapped = alias[raw] || raw;
+                if (mapped === 'noir' || mapped === 'atelier' || mapped === 'sage') {
+                    document.documentElement.setAttribute('data-theme', mapped);
+                }
+            } catch (_) {}
+        })();
     </script>
 
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Icons (Phosphor Icons) -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Editorial-Industrial Fonts: Instrument Serif + Plus Jakarta Sans + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- DaisyUI via CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
-    
-    <!-- Devicon (for tech stack logos) -->
+    <!-- Devicon (keeps all tech stack icons intact + Docker & Golang) -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
 
-    <!-- AOS Animation CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
-    
-    <!-- Tailwind CSS Play CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-            },
-            colors: {
-              brandPurple: '#9282F8',
-              brandYellow: '#F3CA4D',
-            },
-            backgroundImage: {
-              'gradient-brand': 'linear-gradient(96.09deg, #9282F8 12.17%, #F3CA4D 90.71%)',
-            }
-          }
-        }
-      }
-    </script>
-    
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="script.js"></script>
 </head>
-<body class="bg-[#FAFAFA] dark:bg-[#0a0a0a] text-base-content antialiased font-sans flex flex-col min-h-screen transition-colors duration-300">
-
-    <!-- Custom Cursor -->
-    <div class="custom-cursor hidden md:block" id="custom-cursor"></div>
-    <div class="custom-cursor-follower hidden md:block" id="custom-cursor-follower"></div>
-
-    <!-- Preloader -->
-    <div id="preloader" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#FAFAFA] dark:bg-[#0a0a0a] transition-opacity duration-500">
-        <div class="w-12 h-12 border-4 border-brandPurple/30 border-t-brandPurple rounded-full animate-spin"></div>
+<body>
+    <!-- Minimal Dieter-Rams-Inspired Boot Splash -->
+    <div id="boot-screen" aria-hidden="false">
+        <div class="boot-panel">
+            <div class="boot-mark-row">
+                <span class="boot-dot" aria-hidden="true"></span>
+                <span class="boot-serif">Yolster</span>
+                <span class="boot-rev">REV 2.6</span>
+            </div>
+            <div class="boot-sub">mounting <code>data/portfolio.json</code></div>
+            <div class="boot-progress-track">
+                <div class="boot-progress-bar" id="boot-progress-bar"></div>
+            </div>
+            <button id="boot-skip" type="button" class="boot-skip-btn">Skip</button>
+        </div>
     </div>
 
-    <!-- Theme Toggle -->
-    <button id="theme-toggle" class="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-white dark:bg-neutral-800 shadow-lg border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-white hover:scale-110 transition-all flex items-center justify-center cursor-hover">
-        <i class="ph ph-moon text-xl hidden dark:block"></i>
-        <i class="ph ph-sun text-xl block dark:hidden"></i>
-    </button>
+    <!-- Studio Ambient Canvas & Micro-Grain Texture -->
+    <canvas id="desktop-canvas" aria-hidden="true"></canvas>
+    <div id="grain-overlay" aria-hidden="true"></div>
 
-    <main class="flex-grow pt-10">
-        <!-- Hero Section -->
-        <section class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl mt-6">
-            <!-- Banner Image -->
-            <div class="w-full h-48 md:h-72 rounded-2xl overflow-hidden shadow-sm relative group" data-aos="fade-down">
-                <img src="https://images.unsplash.com/photo-1523134429497-f6a80bf01e9a?fm=jpg&q=60&w=3000&auto=format&fit=crop" alt="Banner" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-            </div>
+    <!-- Quiet Architectural Background Watermark -->
+    <div id="desktop-watermark" aria-hidden="true">
+        <span class="watermark-coords">41°22'N 36°12'E · SAMSUN</span>
+        <span class="watermark-mark">Atelier Workspace</span>
+    </div>
 
-            <!-- Profile Info Area -->
-            <div class="relative flex flex-col md:flex-row items-center md:items-start justify-between gap-6 px-4 md:px-8 pt-16 pb-12 bg-white dark:bg-[#121212] -mt-12 mx-4 md:mx-12 rounded-2xl shadow-sm border border-base-200 dark:border-neutral-800 z-10 transition-colors duration-300" data-aos="fade-up" data-aos-delay="200">
-                <!-- Avatar -->
-                <div class="absolute -top-16 left-1/2 transform -translate-x-1/2 md:left-8 md:translate-x-0">
-                    <div class="relative cursor-hover">
-                        <img src="https://plus.unsplash.com/premium_vector-1730375340249-3c7607219d3e?fm=jpg&q=60&w=3000" alt="Arda" class="w-32 h-32 md:w-36 md:h-36 rounded-full border-4 border-white dark:border-[#121212] shadow-md object-cover transition-colors duration-300" />
-                        <span class="absolute bottom-2 right-2 w-5 h-5 bg-green-500 border-4 border-white dark:border-[#121212] rounded-full transition-colors duration-300" title="Online"></span>
-                    </div>
-                </div>
-
-                <!-- Text Info -->
-                <div class="flex flex-col gap-1 items-center md:items-start text-center md:text-left md:ml-40 w-full">
-                    <h1 class="text-3xl font-bold text-neutral-900 dark:text-white transition-colors duration-300">Arda</h1>
-                    <p class="text-brandPurple font-medium text-lg">Computer Engineering Student</p>
-                    <div class="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400 text-sm mt-1 transition-colors duration-300">
-                        <i class="ph ph-map-pin text-lg"></i>
-                        <span>Turkiye</span>
-                    </div>
-                </div>
-
-                <!-- Actions / Socials -->
-                <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0 mt-4 md:mt-0">
-                    <div class="flex items-center gap-2">
-                        <a href="https://github.com/yolster" target="_blank" class="cursor-hover btn btn-circle btn-ghost btn-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
-                            <i class="ph ph-github-logo text-xl"></i>
-                        </a>
-                        <a href="https://www.linkedin.com/in/arda-aktan-079930340/" target="_blank" class="cursor-hover btn btn-circle btn-ghost btn-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
-                            <i class="ph ph-linkedin-logo text-xl"></i>
-                        </a>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <a href="resume.pdf" download class="cursor-hover btn bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-white border-0 hover:bg-neutral-200 dark:hover:bg-neutral-700 rounded-full px-5 hidden sm:flex">
-                            <i class="ph ph-download-simple"></i>
-                            Resume
-                        </a>
-                        <a href="#contact" class="cursor-hover btn bg-gradient-brand text-white border-0 hover:opacity-90 shadow-md shadow-brandPurple/20 rounded-full px-6">
-                            <i class="ph ph-sparkle"></i>
-                            Get in touch
-                        </a>
-                    </div>
+    <!-- Sleek 36px OS Menu Bar -->
+    <header id="top-bar">
+        <div class="topbar-left">
+            <div class="sys-menu-wrap">
+                <button id="sys-menu-btn" type="button" class="sys-brand-btn" aria-haspopup="true" aria-expanded="false">
+                    <span class="brand-dot" aria-hidden="true"></span>
+                    <span id="os-brand-name">Yolster</span>
+                </button>
+                <div id="sys-menu-dropdown" class="dropdown-menu hidden" role="menu">
+                    <button type="button" class="dropdown-item" data-action="open-about">
+                        <span>About Arda</span><kbd>A</kbd>
+                    </button>
+                    <button type="button" class="dropdown-item" data-action="open-terminal">
+                        <span>Open YolsterSH</span><kbd>T</kbd>
+                    </button>
+                    <div class="dropdown-sep"></div>
+                    <button type="button" class="dropdown-item" data-action="tile">
+                        <span>Tile Windows</span><kbd>⊞</kbd>
+                    </button>
+                    <button type="button" class="dropdown-item" data-action="cascade">
+                        <span>Cascade Windows</span><kbd>❐</kbd>
+                    </button>
+                    <button type="button" class="dropdown-item" data-action="reset">
+                        <span>Reset Workspace</span><kbd>↺</kbd>
+                    </button>
+                    <div class="dropdown-sep"></div>
+                    <button type="button" class="dropdown-item" data-action="replay-boot">
+                        <span>Replay Intro</span><kbd>⚡</kbd>
+                    </button>
                 </div>
             </div>
-        </section>
-
-        <!-- Divider -->
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl py-8">
-            <div class="w-full h-px bg-neutral-200 dark:bg-neutral-800 transition-colors duration-300"></div>
+            <span class="topbar-sep" aria-hidden="true">/</span>
+            <span id="active-app-label" class="active-path-label">~/desktop</span>
         </div>
 
-        <!-- About Me Section -->
-        <section class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl py-8 md:py-12" data-aos="fade-up">
-            <div class="flex flex-col gap-12">
-                <div class="flex flex-col gap-4">
-                    <p class="text-sm tracking-widest text-brandPurple uppercase font-bold">About Me</p>
-                    <h2 class="text-2xl sm:text-3xl md:text-4xl leading-tight font-medium text-neutral-800 dark:text-neutral-100 transition-colors duration-300">
-                        Hello. I'm Arda — a passionate Computer Engineering student based in Turkiye, currently 
-                        <span class="bg-gradient-to-r from-brandYellow/40 to-brandYellow/10 px-1 rounded">expanding my knowledge</span> 
-                        and exploring modern web technologies.
-                    </h2>
-                    <h5 class="text-neutral-500 dark:text-neutral-400 text-lg font-normal mt-2 transition-colors duration-300">Always eager to learn, build, and solve real-world problems through code.</h5>
-                </div>
-
-                <div class="flex flex-col gap-4" data-aos="fade-up" data-aos-delay="100">
-                    <p class="text-sm text-brandPurple uppercase font-bold tracking-widest">Tech Stack</p>
-                    <div class="flex flex-wrap gap-3">
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-javascript-plain colored text-2xl"></i> JavaScript</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-typescript-plain colored text-2xl"></i> TypeScript</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-nodejs-plain colored text-2xl"></i> Node.js</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-python-plain colored text-2xl"></i> Python</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-ruby-plain colored text-2xl"></i> Ruby</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-c-plain colored text-2xl"></i> C</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-tailwindcss-original colored text-2xl"></i> Tailwind</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-mysql-plain colored text-2xl"></i> MySQL</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-postgresql-plain colored text-2xl"></i> PostgreSQL</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-git-plain colored text-2xl"></i> Git</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-bash-plain dark:text-white text-neutral-800 text-2xl"></i> Bash</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-html5-plain colored text-2xl"></i> HTML5</span>
-                        <span class="cursor-hover badge badge-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] text-neutral-700 dark:text-neutral-300 py-5 px-4 rounded-xl shadow-sm hover:border-brandPurple dark:hover:border-brandPurple hover:scale-105 transition-all flex items-center gap-2"><i class="devicon-css3-plain colored text-2xl"></i> CSS3</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Education & Certifications Section -->
-        <section class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl py-12 md:py-16" data-aos="fade-up">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16">
-                <!-- Education -->
-                <div class="flex flex-col gap-6">
-                    <p class="text-sm tracking-widest text-brandPurple uppercase font-bold flex items-center gap-2">
-                        <i class="ph ph-graduation-cap text-lg"></i> Education
-                    </p>
-                    <div class="flex flex-col gap-8 relative before:absolute before:inset-0 before:ml-2.5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-neutral-200 dark:before:via-neutral-800 before:to-transparent hidden-before transition-colors duration-300">
-                        <div class="cursor-hover flex flex-col gap-2 border-l-2 border-brandYellow pl-4 ml-2 hover:border-brandPurple transition-colors">
-                            <h4 class="text-lg font-bold text-neutral-900 dark:text-neutral-100 transition-colors duration-300">B.S. Computer Engineering</h4>
-                            <p class="text-sm text-brandPurple font-medium">Ondokuz Mayıs University <span class="text-neutral-400 dark:text-neutral-500 font-normal transition-colors duration-300">| 2025 - Present</span></p>
-                            <p class="text-neutral-500 dark:text-neutral-400 text-sm mt-1 transition-colors duration-300">Actively learning core computer science concepts, algorithms, and software development.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Certifications -->
-                <div class="flex flex-col gap-6" data-aos="fade-left" data-aos-delay="100">
-                    <p class="text-sm tracking-widest text-brandPurple uppercase font-bold flex items-center gap-2">
-                        <i class="ph ph-certificate text-lg"></i> Certifications
-                    </p>
-                    <div class="flex flex-col gap-4 max-h-[400px] overflow-y-auto pr-2">
-                        <!-- Vodafone -->
-                        <div class="cursor-hover bg-white dark:bg-[#121212] p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-brandPurple dark:hover:border-brandPurple transition-all shadow-sm flex flex-col">
-                            <h4 class="font-bold text-neutral-900 dark:text-neutral-100">Vodafone Yaz Kampüsü</h4>
-                            <p class="text-sm text-brandPurple font-medium mt-1">Vodafone</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Haz 2026 tarihinde verildi</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Yeterlilik Kimliği: 5cb7b589-0b2e-418f</p>
-                            <a href="https://anbeankampus.co/sertifika/5cb7b589-0b2e-418f" target="_blank" class="text-xs text-brandPurple font-medium mt-2 flex items-center gap-1 hover:underline"><i class="ph ph-arrow-square-out"></i> Yeterlilik belgesini göster</a>
-                        </div>
-                        
-                        <!-- Educative -->
-                        <div class="cursor-hover bg-white dark:bg-[#121212] p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-brandPurple dark:hover:border-brandPurple transition-all shadow-sm flex flex-col">
-                            <h4 class="font-bold text-neutral-900 dark:text-neutral-100">Full Speed Python</h4>
-                            <p class="text-sm text-brandPurple font-medium mt-1">Educative</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">May 2026 tarihinde verildi</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Yeterlilik Kimliği: Q0AM3VG1I1</p>
-                            <a href="https://www.educative.io/verify-certificate/Q0AM3VG1I1" target="_blank" class="text-xs text-brandPurple font-medium mt-2 flex items-center gap-1 hover:underline"><i class="ph ph-arrow-square-out"></i> Yeterlilik belgesini göster</a>
-                            <div class="flex gap-2 mt-3 items-center">
-                                <span class="text-xs text-neutral-500 dark:text-neutral-400">Yetenekler:</span>
-                                <span class="text-[10px] bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded text-neutral-600 dark:text-neutral-300 font-medium">Python</span>
-                            </div>
-                        </div>
-
-                        <!-- HackerRank Javascript -->
-                        <div class="cursor-hover bg-white dark:bg-[#121212] p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-brandPurple dark:hover:border-brandPurple transition-all shadow-sm flex flex-col">
-                            <h4 class="font-bold text-neutral-900 dark:text-neutral-100">Javascript</h4>
-                            <p class="text-sm text-brandPurple font-medium mt-1">HackerRank</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">May 2026 tarihinde verildi · Oca 2036 tarihinde süresi bitiyor</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Yeterlilik Kimliği: c7a88304bec1</p>
-                            <a href="https://www.hackerrank.com/certificates/c7a88304bec1" target="_blank" class="text-xs text-brandPurple font-medium mt-2 flex items-center gap-1 hover:underline"><i class="ph ph-arrow-square-out"></i> Yeterlilik belgesini göster</a>
-                            <div class="flex gap-2 mt-3 items-center">
-                                <span class="text-xs text-neutral-500 dark:text-neutral-400">Yetenekler:</span>
-                                <span class="text-[10px] bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded text-neutral-600 dark:text-neutral-300 font-medium">JavaScript</span>
-                            </div>
-                        </div>
-
-                        <!-- HackerRank SQL -->
-                        <div class="cursor-hover bg-white dark:bg-[#121212] p-4 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-brandPurple dark:hover:border-brandPurple transition-all shadow-sm flex flex-col">
-                            <h4 class="font-bold text-neutral-900 dark:text-neutral-100">SQL</h4>
-                            <p class="text-sm text-brandPurple font-medium mt-1">HackerRank</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">May 2026 tarihinde verildi · Oca 2036 tarihinde süresi bitiyor</p>
-                            <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Yeterlilik Kimliği: 3ab02b72b406</p>
-                            <a href="https://www.hackerrank.com/certificates/3ab02b72b406" target="_blank" class="text-xs text-brandPurple font-medium mt-2 flex items-center gap-1 hover:underline"><i class="ph ph-arrow-square-out"></i> Yeterlilik belgesini göster</a>
-                            <div class="flex gap-2 mt-3 items-center">
-                                <span class="text-xs text-neutral-500 dark:text-neutral-400">Yetenekler:</span>
-                                <span class="text-[10px] bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 rounded text-neutral-600 dark:text-neutral-300 font-medium">SQL</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Divider -->
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl py-4">
-            <div class="w-full h-px bg-neutral-200 dark:bg-neutral-800 transition-colors duration-300"></div>
+        <div class="topbar-center">
+            <button id="cmd-palette-trigger" type="button" class="cmd-trigger" title="Search (Cmd/Ctrl+K)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <span class="cmd-trigger-text">Search</span>
+                <kbd class="cmd-shortcut">⌘K</kbd>
+            </button>
         </div>
 
-        <!-- GitHub Contributions -->
-        <section class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl py-8" data-aos="zoom-in">
-            <p class="text-sm tracking-widest text-brandPurple uppercase font-bold mb-6 text-center md:text-left flex items-center justify-center md:justify-start gap-2">
-                <i class="ph ph-git-merge text-lg"></i> GitHub Contributions
-            </p>
-            <div class="bg-white dark:bg-[#121212] p-6 rounded-2xl shadow-sm border border-neutral-200 dark:border-neutral-800 overflow-x-auto cursor-hover">
-                <img src="https://ghchart.rshah.org/yolster" alt="Arda's Github chart" class="min-w-[600px] w-full" />
+        <div class="topbar-right">
+            <div class="layout-controls" role="group" aria-label="Window layout actions">
+                <button type="button" class="layout-btn" data-layout="tile" title="Tile Windows" aria-label="Tile Windows">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="3" y="3" width="8" height="8" rx="1"></rect>
+                        <rect x="13" y="3" width="8" height="8" rx="1"></rect>
+                        <rect x="3" y="13" width="8" height="8" rx="1"></rect>
+                        <rect x="13" y="13" width="8" height="8" rx="1"></rect>
+                    </svg>
+                </button>
+                <button type="button" class="layout-btn" data-layout="cascade" title="Cascade Windows" aria-label="Cascade Windows">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="3" y="7" width="13" height="13" rx="1.5"></rect>
+                        <path d="M8 7V4.5A1.5 1.5 0 0 1 9.5 3H19.5A1.5 1.5 0 0 1 21 4.5V14.5A1.5 1.5 0 0 1 19.5 16H16"></path>
+                    </svg>
+                </button>
+                <button type="button" class="layout-btn" data-layout="reset" title="Reset Workspace" aria-label="Reset Workspace">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="theme-switcher" role="group" aria-label="OS Theme">
+                <button type="button" class="theme-swatch active" data-theme-set="noir" data-swatch="noir" title="Noir — Warm Carbon" aria-label="Noir theme"></button>
+                <button type="button" class="theme-swatch" data-theme-set="atelier" data-swatch="atelier" title="Atelier — Swiss Linen" aria-label="Atelier theme"></button>
+                <button type="button" class="theme-swatch" data-theme-set="sage" data-swatch="sage" title="Sage — Nordic Moss" aria-label="Sage theme"></button>
+            </div>
+
+            <time id="live-clock" class="live-clock" datetime="">00:00</time>
+        </div>
+    </header>
+
+    <!-- Desktop Stage -->
+    <main id="desktop-stage">
+        <!-- Left Desktop Shortcut Keycaps -->
+        <aside id="desktop-icons" aria-label="Desktop Shortcuts"></aside>
+
+        <!-- Understated Architectural Desk Card -->
+        <section id="ambient-hud" aria-label="Studio Desk Card">
+            <div class="desk-card">
+                <div class="desk-meta">
+                    <span>41.36°N · 36.20°E</span>
+                    <span class="desk-status"><span class="status-led"></span><span id="hud-status">Online · OMU</span></span>
+                </div>
+                <div class="desk-identity">
+                    <div class="desk-name" id="hud-name">Arda</div>
+                    <div class="desk-role" id="hud-role">Computer Engineering Student</div>
+                </div>
+                <div class="desk-stats">
+                    <span><strong id="hud-stack-count">15</strong> tools</span>
+                    <span aria-hidden="true">·</span>
+                    <span><strong id="hud-proj-count">3</strong> works</span>
+                    <span aria-hidden="true">·</span>
+                    <span><strong id="hud-cert-count">4</strong> certs</span>
+                    <span aria-hidden="true">·</span>
+                    <span id="hud-uptime">00:00</span>
+                </div>
+                <div class="desk-actions">
+                    <button type="button" class="desk-link-btn" data-open-app="terminal">Terminal ↗</button>
+                    <button type="button" class="desk-link-btn" data-open-app="projects">Selected Work ↗</button>
+                </div>
             </div>
         </section>
 
-        <!-- Projects Section -->
-        <section class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-5xl py-12">
-            <p class="text-sm tracking-widest text-brandPurple uppercase font-bold mb-8 text-center md:text-left" data-aos="fade-right">Selected Work</p>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Project 1 -->
-                <a href="https://yolster.me/webterminal" target="_blank" rel="noopener noreferrer" class="group flex flex-col gap-4 cursor-pointer cursor-hover" data-aos="fade-up">
-                    <div class="overflow-hidden rounded-2xl shadow-sm border border-neutral-100 dark:border-neutral-800 relative transition-colors duration-300">
-                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop" alt="Web Terminal" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div class="absolute inset-0 bg-neutral-900/0 group-hover:bg-neutral-900/30 dark:group-hover:bg-neutral-900/50 transition-colors duration-300 flex items-center justify-center">
-                            <i class="ph ph-arrow-up-right text-4xl text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-md"></i>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-brandPurple transition-colors flex items-center gap-2">webterminal <i class="ph ph-github-logo"></i></h3>
-                        <p class="text-neutral-500 dark:text-neutral-400 mt-1 transition-colors duration-300">A web-based terminal interface clone.</p>
-                    </div>
-                </a>
+        <!-- Edge Snap Visual Guide -->
+        <div id="snap-preview" class="hidden" aria-hidden="true"></div>
 
-                <!-- Project 2 -->
-                <a href="https://github.com/yolster/sysinfo" target="_blank" rel="noopener noreferrer" class="group flex flex-col gap-4 cursor-pointer mt-0 md:mt-12 cursor-hover" data-aos="fade-up" data-aos-delay="100">
-                    <div class="overflow-hidden rounded-2xl shadow-sm border border-neutral-100 dark:border-neutral-800 relative transition-colors duration-300">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop" alt="SysInfo" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div class="absolute inset-0 bg-neutral-900/0 group-hover:bg-neutral-900/30 dark:group-hover:bg-neutral-900/50 transition-colors duration-300 flex items-center justify-center">
-                            <i class="ph ph-arrow-up-right text-4xl text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-md"></i>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-brandPurple transition-colors flex items-center gap-2">sysinfo <i class="ph ph-github-logo"></i></h3>
-                        <p class="text-neutral-500 dark:text-neutral-400 mt-1 transition-colors duration-300">System information retrieval and monitoring tool.</p>
-                    </div>
-                </a>
-                
-                <!-- Project 3 -->
-                <a href="https://github.com/yolster/dailytodo" target="_blank" rel="noopener noreferrer" class="group flex flex-col gap-4 cursor-pointer cursor-hover" data-aos="fade-up">
-                    <div class="overflow-hidden rounded-2xl shadow-sm border border-neutral-100 dark:border-neutral-800 relative transition-colors duration-300">
-                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop" alt="Daily ToDo" class="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-105" />
-                        <div class="absolute inset-0 bg-neutral-900/0 group-hover:bg-neutral-900/30 dark:group-hover:bg-neutral-900/50 transition-colors duration-300 flex items-center justify-center">
-                            <i class="ph ph-arrow-up-right text-4xl text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 drop-shadow-md"></i>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="text-xl font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-brandPurple transition-colors flex items-center gap-2">dailytodo <i class="ph ph-github-logo"></i></h3>
-                        <p class="text-neutral-500 dark:text-neutral-400 mt-1 transition-colors duration-300">A daily task management application to keep track of daily chores.</p>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <!-- Contact Section -->
-        <section id="contact" class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-2xl py-16" data-aos="zoom-in">
-            <!-- Contact Form -->
-            <div class="bg-gradient-to-b from-white to-neutral-50 dark:from-[#121212] dark:to-[#0a0a0a] border border-neutral-200 dark:border-neutral-800 rounded-3xl p-8 shadow-sm cursor-hover">
-                <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-2 text-center">Let's work together</h2>
-                <p class="text-neutral-500 dark:text-neutral-400 mb-6 text-sm text-center">Have a project in mind? Send me a message!</p>
-                
-                <form action="https://formspree.io/f/xpqggqwz" method="POST" class="flex flex-col gap-4">
-                    <div>
-                        <input type="text" name="name" placeholder="Your Name" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent text-neutral-900 dark:text-white focus:outline-none focus:border-brandPurple dark:focus:border-brandPurple transition-colors">
-                    </div>
-                    <div>
-                        <input type="email" name="email" placeholder="Your Email" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent text-neutral-900 dark:text-white focus:outline-none focus:border-brandPurple dark:focus:border-brandPurple transition-colors">
-                    </div>
-                    <div>
-                        <textarea name="message" rows="4" placeholder="Message" required class="w-full px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-transparent text-neutral-900 dark:text-white focus:outline-none focus:border-brandPurple dark:focus:border-brandPurple transition-colors resize-none"></textarea>
-                    </div>
-                    <button type="submit" class="btn bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-0 hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-xl px-8 h-auto py-3 mt-2">Send Message</button>
-                </form>
-            </div>
-        </section>
-
+        <!-- Floating Draggable/Resizable Windows -->
+        <div id="window-layer"></div>
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] py-8 mt-auto transition-colors duration-300">
-        <div class="container mx-auto px-4 max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4">
-            <p class="text-neutral-500 dark:text-neutral-400 text-sm transition-colors duration-300">This website open-source on <a href="https://github.com/yolster/yolster.github.io" class="hover:text-brandPurple transition-colors cursor-hover">github</a>.</p>
-        </div>
-    </footer>
+    <!-- Slim Floating Dock -->
+    <nav id="dock" aria-label="Application Dock"></nav>
 
-    <!-- AOS JS -->
-    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
-    <script>
-      AOS.init({
-        once: true,
-        offset: 50,
-        duration: 800,
-        easing: 'ease-out-cubic'
-      });
-    </script>
-    <script src="script.js"></script>
+    <!-- Command Palette (Cmd/Ctrl+K) -->
+    <div id="command-palette" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+        <div class="palette-box">
+            <div class="palette-input-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input id="palette-input" type="text" placeholder="Jump to app, project, certificate, tech, or command..." autocomplete="off" spellcheck="false" />
+                <kbd class="palette-esc">ESC</kbd>
+            </div>
+            <div id="palette-results" class="palette-results"></div>
+        </div>
+    </div>
+
+    <!-- Desktop Right-Click Context Menu -->
+    <div id="context-menu" class="context-menu hidden" role="menu">
+        <button type="button" class="context-item" data-ctx="open-terminal">Open YolsterSH</button>
+        <button type="button" class="context-item" data-ctx="open-about">About Arda</button>
+        <button type="button" class="context-item" data-ctx="open-stack">Tech Stack Matrix</button>
+        <button type="button" class="context-item" data-ctx="open-cv">Resume / CV</button>
+        <div class="dropdown-sep"></div>
+        <button type="button" class="context-item" data-ctx="tile">Tile Windows</button>
+        <button type="button" class="context-item" data-ctx="cascade">Cascade Windows</button>
+        <button type="button" class="context-item" data-ctx="reset">Reset Workspace</button>
+        <div class="dropdown-sep"></div>
+        <button type="button" class="context-item" data-ctx="cycle-theme">Cycle Theme</button>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" aria-live="polite"></div>
 </body>
 </html>
